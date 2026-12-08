@@ -6,13 +6,13 @@ set -euo pipefail
 [[ "$(id -u)" == 65534 ]]
 [[ "$HOME" == /tmp ]]
 [[ "$(age --version)" == "v$AGE_VERSION" ]]
-pg_dump --version | grep -q " $POSTGRESQL_MAJOR\."
-pg_dumpall --version | grep -q " $POSTGRESQL_MAJOR\."
-pg_restore --version | grep -q " $POSTGRESQL_MAJOR\."
-psql --version | grep -q " $POSTGRESQL_MAJOR\."
-tar --version | grep -q 'GNU tar'
-find . --version | grep -q 'GNU findutils'
-sha256sum --version | grep -q 'GNU coreutils'
+grep -q " $POSTGRESQL_MAJOR\." <<<"$(pg_dump --version)"
+grep -q " $POSTGRESQL_MAJOR\." <<<"$(pg_dumpall --version)"
+grep -q " $POSTGRESQL_MAJOR\." <<<"$(pg_restore --version)"
+grep -q " $POSTGRESQL_MAJOR\." <<<"$(psql --version)"
+grep -q 'GNU tar' <<<"$(tar --version)"
+grep -q 'GNU findutils' <<<"$(find . --version)"
+grep -q 'GNU coreutils' <<<"$(sha256sum --version)"
 kubectl version --client --output=json |
     jq -e '.clientVersion.gitVersion | startswith("v" + env.KUBECTL_VERSION + ".")' >/dev/null
 [[ -s /etc/ssl/certs/ca-certificates.crt ]]
@@ -59,7 +59,7 @@ cmp source/file restored/file
 [[ restored/file -ef restored/hardlink ]]
 [[ -p restored/pipe ]]
 [[ "$(getfattr --only-values -n user.backup-test restored/file)" == preserved ]]
-getfacl --omit-header --numeric restored/file | grep -q '^user:65533:r--$'
+grep -q '^user:65533:r--$' <<<"$(getfacl --omit-header --numeric restored/file)"
 
 # Detect a truncated ciphertext before handing any archive to the extractor.
 cp backup.tar.gz.age truncated.age
